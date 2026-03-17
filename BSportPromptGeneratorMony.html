@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BSport Prompt Generator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f4f0;color:#1a1a1a;min-height:100vh;padding:2rem 1rem}
+.container{max-width:720px;margin:0 auto}
+.header{text-align:center;margin-bottom:2rem}
+.logo{font-size:22px;font-weight:700;color:#D85A30;letter-spacing:-0.5px}
+.sub{font-size:13px;color:#888;margin-top:4px}
+.card{background:#fff;border:1px solid #e8e6e0;border-radius:16px;padding:1.25rem 1.5rem;margin-bottom:16px}
+h3{font-size:15px;font-weight:600;color:#1a1a1a;margin-bottom:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:7px 16px;border-radius:24px;border:1px solid #ddd;background:#fff;font-size:13px;cursor:pointer;color:#555;transition:all .15s;user-select:none;display:flex;align-items:center;gap:6px}
+.chip:hover{border-color:#D85A30;color:#D85A30}
+.chip.active{background:#D85A30;border-color:#D85A30;color:#fff;font-weight:500}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;border:1px solid rgba(0,0,0,0.1)}
+.section{margin-bottom:16px}
+label{font-size:12px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:8px}
+input[type=text]{width:100%;padding:10px 14px;border:1px solid #e0ddd8;border-radius:10px;background:#fafaf8;color:#1a1a1a;font-size:14px;outline:none;transition:border .15s}
+input[type=text]:focus{border-color:#D85A30}
+input::placeholder{color:#bbb}
+.output-box{background:#fafaf8;border:1px solid #e8e6e0;border-radius:10px;padding:14px;margin-bottom:10px;min-height:64px}
+.out-label{font-size:10px;font-weight:700;letter-spacing:1px;color:#D85A30;margin-bottom:6px;text-transform:uppercase}
+.out-text{font-size:13px;color:#333;line-height:1.6}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.btn{padding:9px 20px;border-radius:10px;border:1px solid #ddd;background:#fff;cursor:pointer;font-size:13px;color:#333;font-weight:500;transition:all .15s}
+.btn:hover{background:#f5f4f0;border-color:#bbb}
+.btn-primary{background:#D85A30;border-color:#D85A30;color:#fff}
+.btn-primary:hover{background:#B84920;border-color:#B84920}
+.copied{font-size:12px;color:#D85A30;font-weight:500}
+.divider{height:1px;background:#f0ede8;margin:14px 0}
+.badge{font-size:10px;background:#fff3e0;color:#D85A30;border:1px solid #ffd0a8;border-radius:6px;padding:2px 7px;font-weight:600}
+.footer{text-align:center;font-size:12px;color:#bbb;padding-bottom:1rem}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo">🔥 BSport Prompt Generator</div>
+    <div class="sub">Genera prompts para ComfyUI · Bombero Sport</div>
+  </div>
+
+  <div class="card">
+    <h3>Tipo de imagen</h3>
+    <div class="chips" id="type-chips">
+      <div class="chip active" onclick="selectType('athlete',this)">Jugador adulto</div>
+      <div class="chip" onclick="selectType('kids',this)">Niños ⚽ <span class="badge">nuevo</span></div>
+      <div class="chip" onclick="selectType('flatlay',this)">Flat lay</div>
+      <div class="chip" onclick="selectType('lifestyle',this)">Lifestyle</div>
+      <div class="chip" onclick="selectType('concept',this)">Concepto</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Personalización</h3>
+
+    <div class="section">
+      <label>Colores principales <span style="font-size:11px;color:#bbb;text-transform:none;font-weight:400">(uno o más)</span></label>
+      <div class="chips" id="color-chips">
+        <div class="chip active" data-v="black and red" onclick="toggleChip(this,colors,'black and red')"><span class="dot" style="background:linear-gradient(135deg,#111 50%,#e02020 50%)"></span>Negro y rojo</div>
+        <div class="chip" data-v="black and blue" onclick="toggleChip(this,colors,'black and blue')"><span class="dot" style="background:linear-gradient(135deg,#111 50%,#1a4fd6 50%)"></span>Negro y azul</div>
+        <div class="chip" data-v="royal blue and white" onclick="toggleChip(this,colors,'royal blue and white')"><span class="dot" style="background:linear-gradient(135deg,#1a4fd6 50%,#fff 50%)"></span>Azul royal y blanco</div>
+        <div class="chip" data-v="sky blue and white" onclick="toggleChip(this,colors,'sky blue and white')"><span class="dot" style="background:linear-gradient(135deg,#87ceeb 50%,#fff 50%)"></span>Celeste y blanco</div>
+        <div class="chip" data-v="navy blue and red" onclick="toggleChip(this,colors,'navy blue and red')"><span class="dot" style="background:linear-gradient(135deg,#001f5b 50%,#e02020 50%)"></span>Azul marino y rojo</div>
+        <div class="chip" data-v="white and gold" onclick="toggleChip(this,colors,'white and gold')"><span class="dot" style="background:linear-gradient(135deg,#fff 50%,#d4a017 50%)"></span>Blanco y dorado</div>
+        <div class="chip" data-v="red and white" onclick="toggleChip(this,colors,'red and white')"><span class="dot" style="background:linear-gradient(135deg,#e02020 50%,#fff 50%)"></span>Rojo y blanco</div>
+        <div class="chip" data-v="black and white" onclick="toggleChip(this,colors,'black and white')"><span class="dot" style="background:linear-gradient(135deg,#111 50%,#fff 50%)"></span>Negro y blanco</div>
+        <div class="chip" data-v="orange and black" onclick="toggleChip(this,colors,'orange and black')"><span class="dot" style="background:linear-gradient(135deg,#ff6600 50%,#111 50%)"></span>Naranja y negro</div>
+        <div class="chip" data-v="yellow and black" onclick="toggleChip(this,colors,'yellow and black')"><span class="dot" style="background:linear-gradient(135deg,#f5c518 50%,#111 50%)"></span>Amarillo y negro</div>
+        <div class="chip" data-v="green and black" onclick="toggleChip(this,colors,'green and black')"><span class="dot" style="background:linear-gradient(135deg,#1a7a1a 50%,#111 50%)"></span>Verde y negro</div>
+        <div class="chip" data-v="green and white" onclick="toggleChip(this,colors,'green and white')"><span class="dot" style="background:linear-gradient(135deg,#1a7a1a 50%,#fff 50%)"></span>Verde y blanco</div>
+        <div class="chip" data-v="purple and black" onclick="toggleChip(this,colors,'purple and black')"><span class="dot" style="background:linear-gradient(135deg,#6a0dad 50%,#111 50%)"></span>Morado y negro</div>
+        <div class="chip" data-v="purple and gold" onclick="toggleChip(this,colors,'purple and gold')"><span class="dot" style="background:linear-gradient(135deg,#6a0dad 50%,#d4a017 50%)"></span>Morado y dorado</div>
+        <div class="chip" data-v="pink and black" onclick="toggleChip(this,colors,'pink and black')"><span class="dot" style="background:linear-gradient(135deg,#ff69b4 50%,#111 50%)"></span>Rosa y negro</div>
+        <div class="chip" data-v="maroon and gold" onclick="toggleChip(this,colors,'maroon and gold')"><span class="dot" style="background:linear-gradient(135deg,#800000 50%,#d4a017 50%)"></span>Guinda y dorado</div>
+        <div class="chip" data-v="teal and black" onclick="toggleChip(this,colors,'teal and black')"><span class="dot" style="background:linear-gradient(135deg,#008080 50%,#111 50%)"></span>Teal y negro</div>
+        <div class="chip" data-v="fluorescent yellow and black" onclick="toggleChip(this,colors,'fluorescent yellow and black')"><span class="dot" style="background:linear-gradient(135deg,#ccff00 50%,#111 50%)"></span>Fluo amarillo</div>
+        <div class="chip" data-v="fluorescent orange and black" onclick="toggleChip(this,colors,'fluorescent orange and black')"><span class="dot" style="background:linear-gradient(135deg,#ff4500 50%,#111 50%)"></span>Fluo naranja</div>
+        <div class="chip" data-v="fluorescent pink and black" onclick="toggleChip(this,colors,'fluorescent pink and black')"><span class="dot" style="background:linear-gradient(135deg,#ff1493 50%,#111 50%)"></span>Fluo rosa</div>
+        <div class="chip" data-v="red and black and white" onclick="toggleChip(this,colors,'red and black and white')"><span class="dot" style="background:conic-gradient(#e02020 0 33%,#111 33% 66%,#fff 66%)"></span>Tricolor rojo</div>
+        <div class="chip" data-v="blue and yellow" onclick="toggleChip(this,colors,'blue and yellow')"><span class="dot" style="background:linear-gradient(135deg,#1a4fd6 50%,#f5c518 50%)"></span>Azul y amarillo</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section">
+      <label>Elemento de diseño</label>
+      <div class="chips" id="design-chips">
+        <div class="chip active" data-v="fire flames" onclick="toggleChip(this,designs,'fire flames')">🔥 Llamas</div>
+        <div class="chip" data-v="geometric patterns" onclick="toggleChip(this,designs,'geometric patterns')">◆ Geométrico</div>
+        <div class="chip" data-v="camouflage" onclick="toggleChip(this,designs,'camouflage')">Camuflaje</div>
+        <div class="chip" data-v="abstract waves" onclick="toggleChip(this,designs,'abstract waves')">Ondas</div>
+        <div class="chip" data-v="tribal patterns" onclick="toggleChip(this,designs,'tribal patterns')">Tribal</div>
+        <div class="chip" data-v="digital glitch" onclick="toggleChip(this,designs,'digital glitch')">Glitch</div>
+        <div class="chip" data-v="lightning bolts" onclick="toggleChip(this,designs,'lightning bolts')">⚡ Rayos</div>
+        <div class="chip" data-v="gradient fade" onclick="toggleChip(this,designs,'gradient fade')">Degradado</div>
+        <div class="chip" data-v="carbon fiber texture" onclick="toggleChip(this,designs,'carbon fiber texture')">Carbon fiber</div>
+        <div class="chip" data-v="galaxy nebula" onclick="toggleChip(this,designs,'galaxy nebula')">Galaxia</div>
+        <div class="chip" data-v="diagonal stripes" onclick="toggleChip(this,designs,'diagonal stripes')">Rayas</div>
+        <div class="chip" data-v="dragon scales" onclick="toggleChip(this,designs,'dragon scales')">Escamas dragón</div>
+        <div class="chip" data-v="splatter paint" onclick="toggleChip(this,designs,'splatter paint')">Salpicaduras</div>
+        <div class="chip" data-v="circuit board" onclick="toggleChip(this,designs,'circuit board')">Circuito</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section">
+      <label>Deporte / contexto</label>
+      <div class="chips" id="sport-chips">
+        <div class="chip active" data-v="padel court" onclick="toggleChip(this,sports,'padel court')">Pádel</div>
+        <div class="chip" data-v="soccer field" onclick="toggleChip(this,sports,'soccer field')">Fútbol</div>
+        <div class="chip" data-v="basketball court" onclick="toggleChip(this,sports,'basketball court')">Básquet</div>
+        <div class="chip" data-v="gym" onclick="toggleChip(this,sports,'gym')">Gym</div>
+        <div class="chip" data-v="cycling road" onclick="toggleChip(this,sports,'cycling road')">Ciclismo</div>
+        <div class="chip" data-v="urban street" onclick="toggleChip(this,sports,'urban street')">Urbano</div>
+        <div class="chip" data-v="running track" onclick="toggleChip(this,sports,'running track')">Atletismo</div>
+        <div class="chip" data-v="volleyball court" onclick="toggleChip(this,sports,'volleyball court')">Voleibol</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section" style="margin-bottom:0">
+      <label>Detalles extra (opcional)</label>
+      <input type="text" id="extra" placeholder="Ej: dragon logo on chest, number 10, team name...">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="output-box">
+      <div class="out-label">Prompt positivo</div>
+      <div class="out-text" id="pos-out">Presiona "Generar prompt" para ver el resultado.</div>
+    </div>
+    <div class="output-box">
+      <div class="out-label">Prompt negativo</div>
+      <div class="out-text" id="neg-out">—</div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" onclick="generate()">⚡ Generar prompt</button>
+      <button class="btn" onclick="copyText('pos-out','Positivo copiado')">Copiar positivo</button>
+      <button class="btn" onclick="copyText('neg-out','Negativo copiado')">Copiar negativo</button>
+      <span class="copied" id="copied-msg"></span>
+    </div>
+  </div>
+
+  <div class="footer">BSport · Chihuahua, México 🇲🇽</div>
+</div>
+
+<script>
+let type='athlete';
+let colors=['black and red'],designs=['fire flames'],sports=['padel court'];
+
+const garment='athletic jersey, sublimation sportswear';
+const style='professional, competitive, high performance';
+
+const typeData={
+  athlete:{
+    pos:'professional male athlete wearing {garment}, {sport} background, athletic pose, photorealistic, 8k, sharp focus, studio quality, {style}',
+    neg:'cartoon, illustration, blurry, low quality, watermark, text, logo brand, adidas, nike, multiple people, extra limbs, child, kid'
+  },
+  kids:{
+    pos:'group of happy children 8 to 12 years old playing soccer, wearing {garment}, {sport} background, smiling, action shot, photorealistic, 8k, sharp focus, youth sports photography, {style}',
+    neg:'cartoon, illustration, blurry, low quality, watermark, text, logo brand, adidas, nike, adult, extra limbs, violent, inappropriate content'
+  },
+  flatlay:{
+    pos:'flat lay {garment}, top view, perfectly flat, white background, centered, no person, no mannequin, sharp, detailed, product photography, {style}',
+    neg:'person, human, model, mannequin, blurry, multiple views, dark background, shadow, wrinkles, adidas, nike, logo, text'
+  },
+  lifestyle:{
+    pos:'lifestyle photo, person wearing {garment}, {sport} setting, candid, natural light, photorealistic, 8k, {style}',
+    neg:'studio white background, blurry, watermark, logo brand, adidas, nike, multiple people, cartoon, illustration'
+  },
+  concept:{
+    pos:'sportswear design concept, {garment}, technical flat illustration, front view, white background, clean lines, sharp, {style}',
+    neg:'person, human, model, blurry, 3d render, multiple views, adidas, nike, logo, watermark, dark background'
+  }
+};
+
+function selectType(t,el){
+  type=t;
+  document.querySelectorAll('#type-chips .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  if(t==='kids'){
+    const sc=document.querySelector('#sport-chips [data-v="soccer field"]');
+    if(sc&&!sports.includes('soccer field')){toggleChip(sc,sports,'soccer field');}
+  }
+}
+
+function toggleChip(el,arr,v){
+  const i=arr.indexOf(v);
+  if(i>-1){if(arr.length>1){arr.splice(i,1);el.classList.remove('active');}}
+  else{arr.push(v);el.classList.add('active');}
+}
+
+function generate(){
+  const t=typeData[type];
+  const colorStr=colors.join(', ');
+  const designStr=designs.join(', ');
+  const sportStr=sports.join(', ');
+  const extra=document.getElementById('extra').value.trim();
+  let pos=t.pos.replace('{garment}',garment).replace('{sport}',sportStr).replace('{style}',style);
+  pos=colorStr+', '+designStr+', '+pos;
+  if(extra) pos+=', '+extra;
+  document.getElementById('pos-out').textContent=pos;
+  document.getElementById('neg-out').textContent=t.neg;
+}
+
+function copyText(id,msg){
+  const t=document.getElementById(id).textContent;
+  if(!t||t==='—'||t.includes('Presiona')) return;
+  navigator.clipboard.writeText(t).then(()=>{
+    const el=document.getElementById('copied-msg');
+    el.textContent='✓ '+msg;
+    setTimeout(()=>el.textContent='',2000);
+  });
+}
+</script>
+</body>
+</html>
